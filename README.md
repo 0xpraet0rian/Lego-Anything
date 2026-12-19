@@ -52,7 +52,7 @@ Print a small test tile first and adjust the grip clearance.
 
 ## Known limits
 
-- **Real DUPLO figures and animals attach differently.** Their undersides are not a hollow brick, and I could not find a source that shows how. The Hollow style copies a DUPLO *brick* underside, so it suits blocky models. Round or Pocket sockets on a few cells work better for figures. Send a photo of a real figure's underside and this can be improved.
+- **DUPLO figures and animals are not modelled yet.** The Hollow style copies the underside of a DUPLO brick, which only suits blocky shapes. Real figures and animals attach in a different way, and I found no reliable source that shows how. Until then, use Round or Pocket sockets on a few cells for figures. A photo of a real figure's underside would help to add a proper style.
 - Studs and sockets move together on one grid. A single stud cannot be nudged off it, because it would stop lining up with bricks.
 - The model needs a reasonably flat, solid base for sockets. Very thin or uneven bases get amber warnings or no connector at all.
 - The tests run without Orca. The page has been checked in a browser, and its colours have been tuned for Orca's own page styling from screenshots.

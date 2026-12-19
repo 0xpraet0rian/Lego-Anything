@@ -135,10 +135,11 @@ everything in Orca.
     340295), not on official drawings, and may include a print allowance.
     LEGO sizes come from the LEGO.scad source and patent US 3005282. Measure a
     real brick and edit the numbers if yours differ.
-  - Real DUPLO figures and animals do not have a hollow brick underside, and
-    no source I found shows how they attach. The Hollow style copies a DUPLO
-    brick, so it suits blocky models. For figures use Round or Pocket sockets
-    on one or a few cells.
+  - DUPLO figures and animals are not modelled yet. The Hollow style copies
+    the underside of a DUPLO brick, which only suits blocky shapes. Real
+    figures and animals attach in a different way, and no reliable source I
+    found shows how. Until then, use Round or Pocket sockets on a few cells
+    for figures.
   - Studs and sockets move together on one grid. One stud cannot be nudged off
     it, because it would stop lining up with bricks.
   - The tab's brick heights (LEGO 9.6 / 3.2 mm, DUPLO 19.15 / 9.55 mm) are
