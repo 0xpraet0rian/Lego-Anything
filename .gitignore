@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+# third-party models and files I do not have the right to republish
+lego_duplo_samples/
+samples/koala_*
+*.stl
+tests/plate_fit.py
+tests/_plugin_under_test.py

@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Lego Anything</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* Palette and control styling follow the Colour Split plugin. !important on the control colours because Orca injects its own button and input styles into plugin pages. */
+:root{color-scheme:dark;--bg:#0d1514;--card:#131d1c;--muted:#1b2927;--fg:#e6f1ee;--mut:#8da39e;--bd:#263633;--ok:#2dd4bf;--ink:#04201c;--warn:#fbbf24;--blue:#2dd4bf;--bad:#f87171;--view:#0f1918}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:grid;grid-template-columns:340px 1fr;height:100vh;overflow:hidden}
+aside{background:var(--card);border-right:1px solid var(--bd);padding:14px 14px 40px;overflow:auto}
+h1{font-size:17px;margin:0 0 2px;font-weight:650;color:var(--fg)}
+.sub{color:var(--mut);margin:0 0 12px;font-size:12.5px}
+/* Orca restyles plain elements in plugin pages (white main area, dark headings): pin every surface and text colour */
+html body,html aside,html main,html .stage,html .tabs,html .status{color:var(--fg)!important}
+html body{background:var(--bg)!important}
+html aside,html .tabs,html .status{background:var(--card)!important}
+html main{background:var(--bg)!important}
+html .stage{background:var(--view)!important}
+html h1,html .status b,html summary:hover{color:var(--fg)!important}
+html .sub,html .hint,html .status,html .status span,html summary,html .row label,html .lg{color:var(--mut)!important}
+html .status b{color:var(--fg)!important}
+html .tabs,html .status{border-color:var(--bd)!important}
+html .tip{color:var(--mut)!important;background:rgba(19,29,28,.9)!important}
+html .empty{color:var(--mut)!important}
+html .msg{background:var(--muted)!important;color:var(--fg)!important}
+h2{font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--mut)!important;margin:18px 0 6px;font-weight:650}
+html button,html select,html input{font:inherit;color:var(--fg)!important;background:var(--muted)!important;border:1px solid var(--bd)!important;border-radius:8px;padding:6px 10px;box-shadow:none}
+html button{cursor:pointer;transition:border-color .15s}
+html button:hover:not(:disabled){border-color:var(--ok)!important}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+html button.primary{background:var(--ok)!important;color:var(--ink)!important;border-color:var(--ok)!important;font-weight:650;width:100%;padding:10px}
+html button:disabled{opacity:.4;cursor:default}
+html select option{background:var(--card);color:var(--fg)}
+.row{display:flex;gap:8px;margin:6px 0;align-items:center}
+.row>*{flex:1;min-width:0}
+.row label{flex:0 0 128px;color:var(--mut)}
+.seg{display:flex}
+.seg button{flex:1;border-radius:0!important;padding:6px 6px}
+.seg button:first-child{border-radius:8px 0 0 8px!important}.seg button:last-child{border-radius:0 8px 8px 0!important}
+.seg button+button{margin-left:-1px}
+html .seg button.on,html button.tog.on{background:var(--ok)!important;color:var(--ink)!important;border-color:var(--ok)!important;font-weight:650}
+html input[type=number],html input[type=text]{width:100%;background:var(--bg)!important}
+html input[type=range]{padding:0;accent-color:var(--ok);background:transparent!important;border:0!important}
+html input[type=checkbox]{accent-color:var(--ok);flex:0 0 auto}
+.nudge{display:grid;grid-template-columns:repeat(4,1fr) 1.4fr;gap:6px;margin:6px 0}
+details{margin-top:10px}summary{cursor:pointer;color:var(--mut);padding:2px 0}
+.dlg{margin-top:18px;border:1px solid var(--bd);border-radius:10px;padding:8px 12px;background:var(--muted)}
+.dlg>summary{font-size:11px;letter-spacing:.9px;text-transform:uppercase;font-weight:650;color:var(--fg)!important;padding:4px 0}
+.dlg[open]>summary{margin-bottom:6px;border-bottom:1px solid var(--bd);padding-bottom:8px}
+.lib{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.lib .it{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--bd)}
+.lib .nm{font-weight:650}.lib .nm small{display:block;font-weight:400;color:var(--mut)!important;font-size:12px}
+.lib button{padding:4px 10px}
+.nudge button{padding:6px 0;font-size:15px}
+main{display:grid;grid-template-rows:auto 1fr auto;min-width:0;min-height:0}
+.tabs{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--bd);align-items:center}
+.tabs .seg{width:380px}
+.tabs .sp{flex:1}
+.stage{position:relative;min-height:0;background:var(--view)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#cv{cursor:crosshair}#cv3{cursor:grab}#cv3.grabbing{cursor:grabbing}
+.tools{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:2;max-width:calc(100% - 20px)}
+.tools .seg{background:var(--card);border-radius:8px}.tools button{padding:5px 9px}
+.tip{position:absolute;left:10px;bottom:10px;z-index:2;color:var(--mut);font-size:12px;background:rgba(19,29,28,.9);border:1px solid var(--bd);padding:5px 10px;border-radius:99px;pointer-events:none}
+.status{padding:7px 12px;border-top:1px solid var(--bd);color:var(--mut);display:flex;gap:16px;flex-wrap:wrap;min-height:32px}
+.status b{color:var(--fg);font-weight:600}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);text-align:center;padding:30px;pointer-events:none}
+.msg{margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--muted);color:var(--fg);font-size:12px;display:none;word-break:break-word}
+.msg.err{border:1px solid var(--bad)}
+.lg{display:flex;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:12px;margin-top:6px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--mut)}
+.hint{color:var(--mut);font-size:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<aside>
+  <h1>Lego Anything</h1>
+  <p class="sub">Add LEGO / DUPLO studs on top and sockets underneath.</p>
+
+  <h2>1 · Load a model</h2>
+  <div class="row"><button id="bPlate" title="Use the objects on the current plate">From plate</button><button id="bFile">Open file…</button></div>
+  <input id="file" type="file" accept=".stl,.3mf" hidden>
+  <div class="row" id="objrow"><label for="obj">Object</label><select id="obj" disabled></select></div>
+  <details><summary>Load by file path</summary>
+    <div class="row"><input id="path" type="text" placeholder="C:\path\model.stl" aria-label="File path"><button id="bPath" style="flex:0 0 auto">Load</button></div></details>
+
+  <h2>2 · Orient and size</h2>
+  <div class="row"><label>Turn around</label><div class="seg" id="rotax"><button data-a="x" class="on">X</button><button data-a="y">Y</button><button data-a="z">Z</button></div></div>
+  <div class="row"><div class="seg"><button data-r="-90" class="rot">−90°</button><button data-r="90" class="rot">+90°</button><button data-r="180" class="rot">180°</button></div><input id="rdeg" type="number" step="1" value="15" aria-label="Custom angle in degrees" title="Custom angle in degrees" style="flex:0 0 64px"><button id="bRot" class="rot" style="flex:0 0 auto" title="Turn by the custom angle">Turn</button></div>
+  <p class="hint">Or in the 3D view: pick <b>Face → down</b> and click the surface that should lie on the bed.</p>
+  <div class="row"><label for="sf">Scale</label><input id="sf" type="number" step="0.05" min="0.1" max="10" value="1" aria-label="Scale factor" style="flex:0 0 72px"><button id="bScale" style="flex:1">Apply scale</button></div>
+  <p class="hint" id="dims"></p>
+
+  <h2>3 · System</h2>
+  <div class="seg" id="sys"><button data-s="LEGO" class="on">LEGO</button><button data-s="DUPLO">DUPLO</button></div>
+  <details><summary>Dimensions (mm)</summary>
+  <div class="row"><label for="pitch">Pitch</label><input id="pitch" type="number" step="0.01"></div>
+  <div class="row"><label for="stud_d">Stud diameter</label><input id="stud_d" type="number" step="0.05"></div>
+  <div class="row"><label for="stud_h">Stud height</label><input id="stud_h" type="number" step="0.1"></div>
+  <div class="row"><label for="sh_d" title="Hollow stud, like a real DUPLO stud. 0 = solid">Stud hole diameter</label><input id="sh_d" type="number" step="0.1" min="0"></div>
+  <div class="row"><label for="sh_h">Stud hole depth</label><input id="sh_h" type="number" step="0.1" min="0"></div>
+  <div class="row"><label for="hole_depth">Socket depth</label><input id="hole_depth" type="number" step="0.1"></div>
+  <div class="row"><label for="wall">Preferred wall</label><input id="wall" type="number" step="0.1"></div>
+  <div class="row"><label for="minwall">Thinnest wall</label><input id="minwall" type="number" step="0.1"></div>
+  <div class="row"><label for="gap">Grip clearance</label><input id="gap" type="number" step="0.01"></div>
+  <div class="row"><label for="roof">Roof above socket</label><input id="roof" type="number" step="0.1"></div>
+  <div class="row"><label for="flat">Flat tolerance</label><input id="flat" type="number" step="0.1"></div>
+  <div class="row" hidden><input id="base_h" type="number" step="0.1"></div>
+  <p class="hint" id="note">Numbers: LEGO.scad source and the LEGO patent US 3005282. DUPLO values are measured from hobbyist models. Print a small test tile first.</p></details>
+
+  <h2>4 · Socket style (underside)</h2>
+  <div class="seg" id="style"><button data-st="brick" class="on" title="Real brick underside: tubes, pins and walls clamp each stud (patent US 3005282)">Brick</button><button data-st="round" title="Round hole per cell">Round</button><button data-st="hollow" title="Real DUPLO underside: thin walls, tubes where four cells meet, thin grip pads at each stud">Hollow</button><button data-st="pocket" title="Plain open cavity over the selected cells (figure bases)">Pocket</button><button data-st="none" title="No sockets: flat base, studs only">Flat</button></div>
+  <p class="hint">Brick: tubes and walls like a real brick. Round: one hole per stud. Hollow: DUPLO underside. Pocket: open cavity. Flat: studs only.</p>
+
+  <h2>5 · Place studs and sockets</h2>
+  <div class="row"><label>Mouse tool</label><div class="seg" id="toolseg"><button data-m="place" class="on" title="Click a cell to add or remove a stud (top) or socket (bottom)">Place</button><button data-m="move" title="Drag in the view to slide everything you placed">Move</button></div></div>
+  <div class="row"><button id="bAuto" title="Select every cell where a stud or socket fits, in the current view">Fill all valid</button><button id="bClear" title="Remove the studs or sockets of the current view">Clear</button></div>
+  <div class="row"><button id="bHollow" title="Select every valid cell under the model and hollow the whole underside">Hollow the underside</button></div>
+  <div class="row"><button id="bBase" hidden></button><button id="bAll" hidden></button></div>
+  <div class="row"><label for="clearOn" style="flex:1" title="Wherever the model covers another stud of the baseplate, cut a stud-sized pocket so the figure can sit down flat">Pockets for baseplate studs under the model</label><input id="clearOn" type="checkbox" checked></div>
+  <div class="lg"><span><i style="background:#4ade80"></i>fits</span><span><i style="background:#fbbf24"></i>uneven or thin</span><span><i style="background:#64748b"></i>too close to the edge</span></div>
+  <details><summary>Fit the model to a number of cells</summary>
+    <div class="row"><label for="fitN">Cells</label><input id="fitN" type="number" step="1" min="1" max="24" value="2" aria-label="Cells to fit" style="flex:0 0 64px"><button id="bFit" style="flex:1" title="Find the smallest enlargement (up to ×4) where this many DUPLO/LEGO cells fit under the model, then hollow them">Fit + hollow</button></div>
+  <p class="hint">Finds the smallest enlargement (up to ×4) where this many cells fit under the model, then hollows them.</p></details>
+
+  <h2>6 · Move what you placed</h2>
+  <input id="ox" type="hidden" value="0"><input id="oy" type="hidden" value="0">
+  <div class="nudge"><button data-n="-1,0" title="Move left">&larr;</button><button data-n="1,0" title="Move right">&rarr;</button><button data-n="0,1" title="Move back">&uarr;</button><button data-n="0,-1" title="Move forward">&darr;</button><input id="nstep" type="number" step="0.1" min="0.05" value="0.5" title="Step per click in mm" aria-label="Step in mm"></div>
+  <div class="row"><label for="oxmm">Position X, Y</label><input id="oxmm" type="number" step="0.1"><input id="oymm" type="number" step="0.1"></div>
+  <div class="row"><button id="bCenter">Center on model</button></div>
+  <p class="hint">Use the arrows, type a position, or pick the Move tool and drag in the view. Studs and sockets move together so they stay on one grid.</p>
+
+  <h2>7 · Build</h2>
+  <button class="primary" id="bBuild" disabled>Build and send to OrcaSlicer</button>
+  <div class="msg" id="msg"></div>
+  <p class="hint" id="ver">checking plugin…</p>
+  <details><summary>Diagnostics</summary>
+    <div class="row"><button id="bDiag">Log Orca API surface</button></div>
+    <p class="hint">Writes <code>lego_debug.log</code> in the plugin data folder.</p></details>
+
+  <details class="dlg" id="libDlg">
+    <summary>Ready-made brick sizes</summary>
+    <p class="hint">Standard bricks for the system chosen above. <b>Studs</b> puts that block of studs on the top of the model, <b>Bottom</b> puts the matching sockets underneath, centred on the model. Then slide it with the Move tool or the arrows.</p>
+    <div class="row"><label for="libRot" style="flex:1">Turn the block 90°</label><input id="libRot" type="checkbox"></div>
+    <div id="lib" class="lib"></div>
+    <p class="hint" id="libNote"></p>
+  </details>
+</aside>
+<main>
+  <div class="tabs">
+    <div class="seg" id="views"><button data-v="3d" class="on">3D view</button><button data-v="top">Top · studs</button><button data-v="bot">Bottom · sockets</button></div>
+    <div class="sp"></div><span class="hint" id="vh">Drag: orbit · right-drag: pan · wheel: zoom</span>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="cv3" tabindex="0" aria-label="3D model view"></canvas>
+    <canvas id="cv" tabindex="0" aria-label="Model grid editor" hidden></canvas>
+    <div class="tools" id="tools3">
+      <div class="seg" id="mode3"><button data-m="place" class="on" title="Click a top surface to add a stud, a bottom surface to add a socket">Place</button><button data-m="move" title="Drag over the model to slide every stud and socket">Move</button><button data-m="up" title="Click a surface: it will point up">Face → up</button><button data-m="down" title="Click a surface: it will lie on the bed">Face → down</button></div>
+      <div class="seg" id="cams"><button data-c="iso">Iso</button><button data-c="top">Top</button><button data-c="front">Front</button><button data-c="bot">Bottom</button></div>
+    </div>
+    <div class="tip" id="tip" hidden></div>
+    <div class="empty" id="empty">Load a model: From plate, Open STL / 3MF, or drop a file here.</div>
+  </div>
+  <div class="status" id="status"><span>No model</span></div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+// Numbers: LEGO.scad (cfinke) and US patent 3005282. gap = clearance between stud and tube/wall.
+const SYS={LEGO:{pitch:8,stud_d:4.8,stud_h:1.7,sh_d:0,sh_h:0,hole_depth:2.0,wall:1.6,minwall:0.8,gap:0.05,roof:1.0,flat:0.6,base_h:3.2},
+           DUPLO:{pitch:16,stud_d:9.5,stud_h:4.6,sh_d:6.7,sh_h:2.3,hole_depth:5.0,wall:1.5,minwall:1.0,gap:0.08,roof:1.5,flat:0.8,base_h:9.55}};
+const PK=["pitch","stud_d","stud_h","sh_d","sh_h","hole_depth","wall","minwall","gap","roof","flat","base_h"];
+const bridge=(window.orca&&typeof window.orca.postMessage==="function")?window.orca:null;
+const send=o=>{ if(bridge) bridge.postMessage(o); else console.log("send",o); };
+let system="LEGO", P={...SYS.LEGO}, style="brick";
+let objs=[], meshes=new Map(), cur=null, view="3d", mode3="place";
+let sel={top:new Set(),bot:new Set()};
+let M=null, cells=[], cellMap=new Map(), rots=[];
+let T={s:1,x:0,y:0};                       // 2D editor transform
+let cache=null, cacheKey="", cacheBB=null;
+let reqN=0, pending=null;
+function msg(t,err){const m=$("msg");m.textContent=t;m.style.display=t?"block":"none";m.className="msg"+(err?" err":"");}
+function setStatus(h){$("status").innerHTML=h;}
+function tip(t){const e=$("tip");e.textContent=t||"";e.hidden=!t;clearTimeout(tip.t);if(t)tip.t=setTimeout(()=>{e.hidden=true;},3500);}
+
+// ---------- geometry helpers shared with the plugin (same maths as apply_matrix() in the plugin)
+function axisMatrix(axis,deg){const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  return axis==="x"?[1,0,0,0,c,-s,0,s,c]:axis==="y"?[c,0,s,0,1,0,-s,0,c]:[c,-s,0,s,c,0,0,0,1];}
+function alignMatrix(n,t){            // rotation taking unit vector n onto unit vector t (Rodrigues)
+  const vx=n[1]*t[2]-n[2]*t[1],vy=n[2]*t[0]-n[0]*t[2],vz=n[0]*t[1]-n[1]*t[0],c=n[0]*t[0]+n[1]*t[1]+n[2]*t[2];
+  if(c<-0.999999){const ax=Math.abs(n[0])<0.9?[1,0,0]:[0,1,0];                // opposite: half turn about a perpendicular axis
+    let px=n[1]*ax[2]-n[2]*ax[1],py=n[2]*ax[0]-n[0]*ax[2],pz=n[0]*ax[1]-n[1]*ax[0];const l=Math.hypot(px,py,pz);px/=l;py/=l;pz/=l;
+    return [2*px*px-1,2*px*py,2*px*pz,2*px*py,2*py*py-1,2*py*pz,2*px*pz,2*py*pz,2*pz*pz-1];}
+  const k=1/(1+c);
+  return [1+k*(-vz*vz-vy*vy),-vz+k*vx*vy,vy+k*vx*vz,
+          vz+k*vx*vy,1+k*(-vz*vz-vx*vx),-vx+k*vy*vz,
+          -vy+k*vx*vz,vx+k*vy*vz,1+k*(-vy*vy-vx*vx)];}
+function applyMatrix(tris,m){const n=tris.length;let x0=1e30,y0=1e30,z0=1e30,x1=-1e30,y1=-1e30,z1=-1e30;
+  for(let i=0;i<n;i+=3){const x=tris[i],y=tris[i+1],z=tris[i+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z;}
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,cz=(z0+z1)/2,out=new Float32Array(n);let mz=1e30;
+  for(let i=0;i<n;i+=3){const x=tris[i]-cx,y=tris[i+1]-cy,z=tris[i+2]-cz;
+    out[i]=m[0]*x+m[1]*y+m[2]*z+cx;out[i+1]=m[3]*x+m[4]*y+m[5]*z+cy;out[i+2]=m[6]*x+m[7]*y+m[8]*z+cz;if(out[i+2]<mz)mz=out[i+2];}
+  for(let i=2;i<n;i+=3)out[i]-=mz;return out;}
+function rotateBy(m,label){if(!M||cur===null)return;sel.top.clear();sel.bot.clear();clearBase();rots.push({m});
+  setMesh(applyMatrix(M.tris,m),true);tip("");msg(label+" · "+rots.length+" change(s) so far.");showDims();}
+
+function showDims(){const e=$("dims");if(!e)return;if(!M){e.textContent="";return;}const b=M.bb;
+  let k=1;for(const r of rots){const m=r.m;if(!m)continue;const d=m[0]*(m[4]*m[8]-m[5]*m[7])-m[1]*(m[3]*m[8]-m[5]*m[6])+m[2]*(m[3]*m[7]-m[4]*m[6]);k*=Math.cbrt(Math.abs(d));}
+  e.textContent=(b.x1-b.x0).toFixed(0)+"×"+(b.y1-b.y0).toFixed(0)+"×"+(b.z1-b.z0).toFixed(0)+" mm"+(Math.abs(k-1)>1e-3?" (×"+k.toFixed(2)+")":"");}
+function scaleBy(f){if(!(f>=0.1&&f<=10)){msg("Scale must be between 0.1 and 10.",true);return;}rotateBy([f,0,0,0,f,0,0,0,f],"Scaled ×"+f.toFixed(2));}
+$("bScale").onclick=()=>scaleBy(parseFloat($("sf").value));
+// hollow every cell whose real cut outline stays inside the model; returns how many cells were kept
+function doHollow(){clearBase();if(style==="none"||style==="round"){style="hollow";[...$("style").children].forEach(x=>x.classList.toggle("on",x.dataset.st===style));}
+  sel.bot.clear();cells.forEach(c=>{if(c.sk.state!=="none"&&c.sk.flat<=3.0)sel.bot.add(c.i+","+c.j);});   // skip cells where the base steps by more than 3 mm: the cavity would cut deep into the body
+  // the cut outline depends on which neighbours are selected, so drop cells whose real outline would break the wall and check again
+  let dropped=0;for(let it=0;it<12;it++){const bad=[];checkSockets(bad);if(!bad.length)break;bad.forEach(k=>sel.bot.delete(k));dropped+=bad.length;}
+  return {n:sel.bot.size,dropped};}
+let fitting=false;
+async function fitCells(N){if(!M||cur===null||fitting)return;fitting=true;$("bFit").disabled=true;
+  const base=M.tris,p=P.pitch,pause=()=>new Promise(r=>setTimeout(r,0));let found=null;
+  try{for(let f=1;f<=4.001;f=Math.round((f+0.1)*100)/100){
+    setMesh(f===1?base:applyMatrix(base,[f,0,0,0,f,0,0,0,f]),true);
+    const bb=M.bb,cx=(bb.x0+bb.x1)/2,cy=(bb.y0+bb.y1)/2;let best=null;
+    for(const dx of[0,p/2])for(const dy of[0,p/2])for(const ex of[-2,0,2])for(const ey of[-2,0,2]){
+      const ox=((((cx-dx+ex)%p)+p)%p)/p,oy=((((cy-dy+ey)%p)+p)%p)/p;$("ox").value=ox;$("oy").value=oy;recompute();
+      const r=doHollow();if(!best||r.n>best.n)best={n:r.n,ox,oy};}
+    if(best.n>=N){found={f,best};break;}
+    msg("Trying ×"+f.toFixed(1)+": "+best.n+" of "+N+" cells fit…");await pause();}
+  if(!found){setMesh(base,true);recompute();msg("No enlargement up to ×4 fits "+N+" cell(s) on this base. Try fewer cells or a smaller pitch.",true);return;}
+  if(found.f!==1)rots.push({m:[found.f,0,0,0,found.f,0,0,0,found.f]});
+  $("ox").value=found.best.ox;$("oy").value=found.best.oy;recompute();const r=doHollow();recompute();updateBuild();draw();showDims();
+  msg("Scaled ×"+found.f.toFixed(1)+", "+r.n+" cell(s) hollowed. Check the amber cells and the 3D view, then Build.");
+  }finally{fitting=false;$("bFit").disabled=false;}}
+$("bFit").onclick=()=>fitCells(Math.max(1,Math.round(parseFloat($("fitN").value)||1)));
+
+// ---------- parameters, tabs, style
+function fillParams(){PK.forEach(k=>{$(k).value=P[k];});}
+const PR={pitch:[2,50],stud_d:[1,40],stud_h:[0.2,10],sh_d:[0,40],sh_h:[0,10],hole_depth:[0.5,30],wall:[0.2,10],minwall:[0.3,5],gap:[0,1],roof:[0.2,10],flat:[0,5],base_h:[1,60]};
+PK.forEach(k=>$(k).addEventListener("change",()=>{const v=parseFloat($(k).value),[lo,hi]=PR[k],q={...P,[k]:v};
+  if(isFinite(v)&&v>=lo&&v<=hi&&q.stud_d<q.pitch&&q.wall<q.pitch/2&&(q.sh_d===0||(q.sh_d<q.stud_d-0.8&&q.sh_h<=q.stud_h-0.3))){P[k]=v;recompute();renderLib();}
+  else{fillParams();msg(k+" must be between "+lo+" and "+hi+", the stud smaller than the pitch, the wall under half the pitch, and a stud hole narrower than the stud and shallower than its height.",true);}}));
+$("sys").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;setSystem(b.dataset.s);});
+function setSystem(s){system=s;P={...SYS[s]};[...$("sys").children].forEach(b=>b.classList.toggle("on",b.dataset.s===s));fillParams();
+  style=s==="DUPLO"?"hollow":"brick";[...$("style").children].forEach(x=>x.classList.toggle("on",x.dataset.st===style));
+  sel.top.clear();sel.bot.clear();clearBase();centerGrid();recompute();renderLib();}
+$("style").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;style=b.dataset.st;
+  [...$("style").children].forEach(x=>x.classList.toggle("on",x===b));recompute();});
+$("views").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;setView(b.dataset.v);});
+function setView(v){view=v;[...$("views").children].forEach(x=>x.classList.toggle("on",x.dataset.v===v));
+  $("cv3").hidden=v!=="3d"||!gl;$("cv").hidden=v==="3d"&&!!gl;$("tools3").hidden=v!=="3d";
+  $("vh").textContent=v==="3d"?"Drag: orbit · right-drag: pan · wheel: zoom":"Click or drag to toggle · wheel zoom · right-drag pan";
+  cacheKey="";resize();if(v!=="3d"&&M&&!resize.user)fitView();draw();}
+$("mode3").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mode3=b.dataset.m;
+  [...$("mode3").children].forEach(x=>x.classList.toggle("on",x===b));
+  syncMode();tip(mode3==="place"?"Click a top surface for a stud, a bottom surface for a socket":mode3==="move"?"Drag over the model: every stud and socket slides with the grid":"Click the surface that should point "+(mode3==="up"?"up":"down"));});
+$("cams").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!M)return;camPreset(b.dataset.c);});
+
+// ---------- ready-made brick sizes (footprint = cells x pitch - 0.2, the 0.1 setback per side of a real brick)
+const BRICKS={LEGO:[[1,1],[1,2],[1,3],[1,4],[1,6],[2,2],[2,3],[2,4],[2,6],[2,8],[4,4]],DUPLO:[[1,2],[1,4],[2,2],[2,3],[2,4],[2,6],[2,8],[4,4]]};
+const BH={LEGO:"brick 9.6 · plate 3.2 mm tall",DUPLO:"brick 19.15 · half brick 9.55 mm tall"};
+function renderLib(){const p=P.pitch,f=k=>(k*p-0.2).toFixed(1);
+  $("lib").innerHTML=(BRICKS[system]||[]).map(([a,b])=>`<div class="it"><div class="nm">${a} × ${b}<small>${f(a)} × ${f(b)} mm · ${a*b} stud${a*b>1?"s":""}</small></div><button data-n="${a}" data-m="${b}" data-v="top" title="Put a ${a}×${b} block of studs on the top of the model">Studs</button><button data-n="${a}" data-m="${b}" data-v="bot" title="Put ${a}×${b} sockets under the model">Bottom</button></div>`).join("");
+  $("libNote").textContent=system+" heights: "+BH[system]+". Footprint = cells × "+p+" mm − 0.2.";}
+function placeBlock(n,m,v){if(!M){msg("Load a model first.",true);return;}
+  if($("libRot").checked)[n,m]=[m,n];
+  const p=P.pitch,[ox,oy]=offMM(),bb=M.bb,cx=(bb.x0+bb.x1)/2,cy=(bb.y0+bb.y1)/2,
+    i0=Math.round((cx-ox)/p-(n-1)/2),j0=Math.round((cy-oy)/p-(m-1)/2);
+  if(v==="bot"&&style==="none"){style=system==="DUPLO"?"hollow":"brick";[...$("style").children].forEach(x=>x.classList.toggle("on",x.dataset.st===style));recompute();}
+  const k=v==="top"?"st":"sk",s=sel[v];let ok=0;
+  for(let j=j0;j<j0+m;j++)for(let i=i0;i<i0+n;i++){const c=cellMap.get(i+","+j);if(c&&c[k].state!=="none"){s.add(i+","+j);ok++;}}
+  held=null;updateBuild();draw();
+  msg(ok===n*m?n+" × "+m+" block placed "+(v==="top"?"on top":"underneath")+".":ok+" of "+n*m+" cells fit: the rest lie outside the model outline or too near its edge. Move the grid, turn the block, or scale the model.",ok<n*m);}
+$("lib").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b)placeBlock(+b.dataset.n,+b.dataset.m,b.dataset.v);});
+
+// ---------- loading
+function b64(bytes){let s="";for(let i=0;i<bytes.length;i+=32768)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));return btoa(s);}
+function unb64(s){const b=atob(s),o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o;}
+$("bPlate").onclick=()=>{startLoad();send({cmd:"plate",req:pending});};
+$("bPath").onclick=()=>{const p=$("path").value.trim();if(!p)return;startLoad();send({cmd:"open_path",path:p,req:pending});};
+$("bFile").onclick=()=>$("file").click();
+$("file").onchange=e=>{const f=e.target.files[0];if(f)uploadFile(f);e.target.value="";};
+addEventListener("dragover",e=>e.preventDefault());
+addEventListener("drop",e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)uploadFile(f);});
+async function uploadFile(f){startLoad();const bytes=new Uint8Array(await f.arrayBuffer());const s=b64(bytes),C=384*1024,n=Math.max(1,Math.ceil(s.length/C));
+  for(let i=0;i<n;i++)send({cmd:"upload_chunk",req:pending,name:f.name,i,n,b64:s.slice(i*C,(i+1)*C)});}
+function startLoad(){pending="r"+(++reqN);meshes=new Map();objs=[];clearBase();M=null;cells=[];cellMap=new Map();sel.top.clear();sel.bot.clear();rots=[];updateBuild();draw();msg("Loading…");}
+let helloT=0;
+if(bridge)bridge.onMessage(raw=>{
+  let c=raw;if(typeof raw==="string"){try{c=JSON.parse(raw)}catch{return}}
+  if(!c||!c.cmd)return;
+  if((c.cmd==="objects"||c.cmd==="mesh_chunk"||c.cmd==="mesh_begin")&&pending&&c.req&&c.req!==pending)return;   // an older load
+  if(c.cmd==="error"){msg(c.text||"error",true);if(String(c.req||"").startsWith("b"))updateBuild();return;}
+  if(c.cmd==="hello"){clearTimeout(helloT);$("ver").textContent="plugin v"+c.version;return;}
+  if(c.cmd==="objects"){objs=c.objects;meshes=new Map();fillObjs();return;}
+  if(c.cmd==="mesh_begin"){meshes.delete(c.id);return;}
+  if(c.cmd==="mesh_chunk"){let m=meshes.get(c.id);if(!m){m={n:c.n,parts:[],got:0};meshes.set(c.id,m);}
+    m.parts[c.i]=unb64(c.b64);m.got++;
+    if(m.got>=m.n){let len=0;m.parts.forEach(p=>len+=p.length);const all=new Uint8Array(len);let o=0;m.parts.forEach(p=>{all.set(p,o);o+=p.length;});
+      m.tris=new Float32Array(all.buffer);m.done=true;m.parts=null;if(cur===c.id||(cur===null&&c.id===0)){selectObj(c.id);}}
+    return;}
+  if(c.cmd==="built"){msg(c.note,!c.ok);$("bBuild").disabled=false;return;}
+  if(c.cmd==="diag"){msg(c.text);return;}
+});
+function fillObjs(){const s=$("obj");s.innerHTML="";objs.forEach(o=>{const op=document.createElement("option");op.value=o.id;op.textContent=o.name+" ("+o.triangles+" tris)";s.appendChild(op);});
+  s.disabled=objs.length<2;cur=objs.length?objs[0].id:null;msg("Reading "+objs.length+" object(s)…");}
+$("obj").onchange=()=>selectObj(parseInt($("obj").value));
+function selectObj(id){const m=meshes.get(id);if(!m||!m.done){cur=id;msg("Loading mesh…");return;}
+  cur=id;$("obj").value=id;sel.top.clear();sel.bot.clear();clearBase();rots=[];setMesh(m.tris,false);msg("");}
+
+// ---------- model rotation controls
+let rotAxis="x";
+$("rotax").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rotAxis=b.dataset.a;[...$("rotax").children].forEach(x=>x.classList.toggle("on",x===b));});
+function rotateDeg(deg){if(!isFinite(deg)||deg===0)return;rotateBy(axisMatrix(rotAxis,deg),"Rotated "+rotAxis.toUpperCase()+" "+deg+"°");}
+document.querySelectorAll(".rot[data-r]").forEach(b=>b.onclick=()=>rotateDeg(parseFloat(b.dataset.r)));
+$("bRot").onclick=()=>rotateDeg(parseFloat($("rdeg").value));
+
+// ---------- mesh + spatial index (for the vertical rays of the heightmap)
+function setMesh(tris,keepCam){
+  const n=tris.length/9;let x0=1e30,y0=1e30,z0=1e30,x1=-1e30,y1=-1e30,z1=-1e30;
+  for(let i=0;i<tris.length;i+=3){const x=tris[i],y=tris[i+1],z=tris[i+2];
+    if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z;}
+  const bb={x0,y0,z0,x1,y1,z1};
+  const G=Math.max(8,Math.min(256,Math.round(Math.sqrt(n)/2))),gw=(x1-x0)/G||1,gh=(y1-y0)/G||1;
+  const buckets=new Array(G*G);
+  for(let t=0;t<n;t++){const o=t*9;
+    const ax=tris[o],ay=tris[o+1],bx=tris[o+3],by=tris[o+4],cx=tris[o+6],cy=tris[o+7];
+    const mnx=Math.min(ax,bx,cx),mxx=Math.max(ax,bx,cx),mny=Math.min(ay,by,cy),mxy=Math.max(ay,by,cy);
+    const gx0=Math.max(0,Math.floor((mnx-x0)/gw)),gx1=Math.min(G-1,Math.floor((mxx-x0)/gw));
+    const gy0=Math.max(0,Math.floor((mny-y0)/gh)),gy1=Math.min(G-1,Math.floor((mxy-y0)/gh));
+    for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++){const k=gy*G+gx;(buckets[k]||(buckets[k]=[])).push(t);}}
+  M={tris,n,bb,G,gw,gh,buckets};
+  $("empty").style.display="none";
+  cacheKey="";resize.user=false;centerGrid();fitView();uploadModel();{const yw=C.yaw,pt=C.pitch;camReset();if(keepCam){C.yaw=yw;C.pitch=pt;}}recompute();showDims();
+}
+function ray(x,y){                       // vertical ray: [minZ,maxZ] or null
+  const {bb,G,gw,gh,buckets,tris}=M;
+  if(x<bb.x0||x>bb.x1||y<bb.y0||y>bb.y1)return null;
+  const gx=Math.min(G-1,Math.floor((x-bb.x0)/gw)),gy=Math.min(G-1,Math.floor((y-bb.y0)/gh));
+  const b=buckets[gy*G+gx];if(!b)return null;
+  let lo=1e30,hi=-1e30;
+  for(let q=0;q<b.length;q++){const o=b[q]*9;
+    const ax=tris[o],ay=tris[o+1],az=tris[o+2],bx=tris[o+3],by=tris[o+4],bz=tris[o+5],cx=tris[o+6],cy=tris[o+7],cz=tris[o+8];
+    const d=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(d)<1e-12)continue;
+    const l1=((by-cy)*(x-cx)+(cx-bx)*(y-cy))/d,l2=((cy-ay)*(x-cx)+(ax-cx)*(y-cy))/d,l3=1-l1-l2;
+    if(l1<-1e-7||l2<-1e-7||l3<-1e-7)continue;
+    const z=l1*az+l2*bz+l3*cz;if(z<lo)lo=z;if(z>hi)hi=z;}
+  return hi<lo?null:[lo,hi];
+}
+
+// ---------- grid + cell analysis
+function centerGrid(){if(!M)return;const p=P.pitch,cx=(M.bb.x0+M.bb.x1)/2,cy=(M.bb.y0+M.bb.y1)/2;
+  $("ox").value=(((cx%p)+p)%p)/p;$("oy").value=(((cy%p)+p)%p)/p;}
+$("bCenter").onclick=()=>{centerGrid();held=null;recompute();};
+/* ---- moving the grid: every stud and socket you placed slides with it ---- */
+let held=null,heldSig="",heldCtx="",mvQ=null;
+const selSig=()=>[...sel.top].sort().join(";")+"|"+[...sel.bot].sort().join(";");
+function offMM(){const p=P.pitch;return [parseFloat($("ox").value)*p,parseFloat($("oy").value)*p];}
+function syncOff(){const [a,b]=offMM();$("oxmm").value=a.toFixed(2);$("oymm").value=b.toFixed(2);}
+function setOff(x,y){const p=P.pitch;$("ox").value=x/p;$("oy").value=y/p;}
+function moveGrid(dx,dy){if(!M||!(isFinite(dx)&&isFinite(dy)))return;
+  const ctx=cur+"|"+P.pitch+"|"+rots.length+"|"+JSON.stringify(M.bb);
+  if(!held||selSig()!==heldSig||ctx!==heldCtx){heldCtx=ctx;held={top:new Set(sel.top),bot:new Set(sel.bot)};}  /* picks that fall off the model while moving come back when it fits again */
+  const [a,b]=offMM();setOff(a+dx,b+dy);sel={top:new Set(held.top),bot:new Set(held.bot)};recompute();
+  for(const v of ["top","bot"])for(const k of [...sel[v]]){const c=cellMap.get(k);if(!c||(v==="top"?c.st:c.sk).state==="none")sel[v].delete(k);}   /* off the model or too near the edge: dropped for now, back in `held` */
+  updateBuild();draw();heldSig=selSig();}
+function moveQueued(dx,dy){mvQ=mvQ||{x:0,y:0};mvQ.x+=dx;mvQ.y+=dy;if(moveQueued.r)return;
+  moveQueued.r=requestAnimationFrame(()=>{moveQueued.r=0;const q=mvQ;mvQ=null;if(q)moveGrid(q.x,q.y);});}
+$("oxmm").onchange=$("oymm").onchange=()=>{const x=parseFloat($("oxmm").value),y=parseFloat($("oymm").value);
+  if(isFinite(x)&&isFinite(y)){const [a,b]=offMM();moveGrid(x-a,y-b);}else syncOff();};
+document.querySelector(".nudge").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(!b)return;
+  const st=parseFloat($("nstep").value),[kx,ky]=b.dataset.n.split(",").map(Number);if(isFinite(st)&&st>0)moveGrid(kx*st,ky*st);});
+$("toolseg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mode3=b.dataset.m;syncMode();tip(mode3==="move"?"Drag in the view: every stud and socket slides with the grid":"Click a cell to add or remove a stud or socket");});
+
+// stud / socket footprint radii that must stay inside the outline
+function sockEdge(){return style==="pocket"||style==="hollow"?P.pitch/2-P.wall:style==="round"?P.stud_d/2+P.gap:P.stud_d/2+P.gap;}
+function sockRing(){return style==="pocket"||style==="hollow"?P.pitch/2:sockEdge()+P.wall;}
+function recompute(){
+  ovDirty=true;syncOff();
+  if(!M){cells=[];updateBuild();draw();return;}
+  const p=P.pitch,ox=parseFloat($("ox").value)*p,oy=parseFloat($("oy").value)*p,bb=M.bb;
+  const rs=P.stud_d/2,rm=rs+Math.max(0.4,P.wall*0.35);
+  const i0=Math.ceil((bb.x0-ox)/p),i1=Math.floor((bb.x1-ox)/p),j0=Math.ceil((bb.y0-oy)/p),j1=Math.floor((bb.y1-oy)/p);
+  if((i1-i0+1)*(j1-j0+1)>200000){cells=[];cellMap=new Map();updateBuild();draw();msg("Too many grid cells ("+(i1-i0+1)*(j1-j0+1)+"): increase the pitch or scale down the model.",true);return;}
+  cells=[];cellMap=new Map();
+  const ring8=r=>{const o=[[0,0]];for(let k=0;k<8;k++){const a=k*Math.PI/4;o.push([r*Math.cos(a),r*Math.sin(a)]);}return o;};
+  // two tiers: the MIN ring must stay inside the outline (otherwise the connector cannot be placed),
+  // the PREFERRED ring only gives an amber warning. Thin-edged parts (minifigure feet, plates) still work.
+  const studMin=ring8(rs+0.2),studPref=ring8(rm),sockMin=ring8(sockEdge()+P.minwall),sockPref=ring8(sockRing());
+  const scan=(x,y,pts,k)=>{let ok=true,mn=1e30,mx=-1e30;for(const [dx,dy] of pts){const r=ray(x+dx,y+dy);if(!r){ok=false;break;}if(r[k]<mn)mn=r[k];if(r[k]>mx)mx=r[k];}return {ok,mn,mx};};
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+    const x=ox+i*p,y=oy+j*p,c=ray(x,y);if(!c)continue;
+    const cell={i,j,x,y,top:c[1],bot:c[0],st:null,sk:null};
+    const sa=scan(x,y,studMin,1),sb=sa.ok?scan(x,y,studPref,1):sa;
+    cell.st=sa.ok?{z0:sa.mn-0.6,z1:sa.mx+P.stud_h,flat:sa.mx-sa.mn,state:(sb.ok&&(sa.mx-sa.mn)<=P.flat)?"ok":"warn",thinEdge:!sb.ok}
+                 :{z0:c[1]-0.6,z1:c[1]+P.stud_h,flat:0,state:"none",edge:true};
+    const ka=scan(x,y,sockMin,0),kb=ka.ok?scan(x,y,sockPref,0):ka,need=P.hole_depth+P.roof,thick=c[1]-c[0];
+    cell.sk=ka.ok?{z0:ka.mn-0.5,z1:ka.mx+P.hole_depth,flat:ka.mx-ka.mn,state:(kb.ok&&(ka.mx-ka.mn)<=P.flat&&thick>=need)?"ok":"warn",thin:thick<need,thinEdge:!kb.ok}
+                 :{z0:c[0]-0.5,z1:c[0]+P.hole_depth,flat:0,state:"none",edge:true,thin:thick<need};
+    cells.push(cell);cellMap.set(i+","+j,cell);
+  }
+  for(const v of ["top","bot"])for(const k of [...sel[v]])if(!cellMap.has(k))sel[v].delete(k);   /* a pick that no longer fits (off the model or too near the edge) is dropped; moving the grid keeps it in `held` so it returns when it fits again */
+  if(baseOn)baseCells=autoBase();
+  updateBuild();draw();
+}
+function updateBuild(){ovDirty=true;$("bBuild").disabled=!M||(sel.top.size+(baseOn?baseCells.length:style==="none"?0:sel.bot.size)===0);
+  setStatus(M?`<span><b>${sel.top.size}</b> studs</span><span><b>${baseOn?baseCells.length:sel.bot.size}</b> sockets${baseOn?" · base block":style==="none"?" (ignored: Flat)":""}</span><span>${cells.length} grid cells on the model</span><span>${system} · ${P.pitch} mm pitch</span><span id="hov"></span>`:"<span>No model</span>");}
+$("bAuto").onclick=()=>{if(!M)return;const v=view==="bot"?"bot":"top",k=v==="top"?"st":"sk",s=sel[v];s.clear();cells.forEach(c=>{if(c[k].state==="ok")s.add(c.i+","+c.j);});updateBuild();draw();};
+$("bAll").onclick=()=>{if(!M)return;const v=view==="bot"?"bot":"top",k=v==="top"?"st":"sk",s=sel[v];cells.forEach(c=>{if(c[k].state!=="none")s.add(c.i+","+c.j);});updateBuild();draw();};
+$("bHollow").onclick=()=>{if(!M)return;const r=doHollow();recompute();updateBuild();draw();
+  msg(r.n?r.n+" cell(s) hollowed"+(r.dropped?", "+r.dropped+" dropped because the cut would break through the wall":"")+". Amber cells have an uneven base, check them in the 3D view.":"No cell fits: the base is too small or too uneven for a "+P.pitch+" mm grid cell. Use Scale to fit and hollow, or scale the model up.",!r.n);};
+["bAuto","bAll","bHollow","bClear"].forEach(id=>$(id).addEventListener("click",()=>{held=null;}));
+$("bClear").onclick=()=>{clearBase();if(view==="3d"){sel.top.clear();sel.bot.clear();}else sel[view].clear();updateBuild();draw();};
+
+// ================= 2D editor (top / bottom heightmap) =================
+const cv=$("cv"),ctx=cv.getContext("2d");
+const sx=x=>x*T.s+T.x, sy=y=>T.y-y*T.s, wx=px=>(px-T.x)/T.s, wy=py=>(T.y-py)/T.s;
+function resize(){const r=$("stage").getBoundingClientRect(),d=window.devicePixelRatio||1;
+  for(const c of [cv,$("cv3")]){c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d));}
+  if(M&&!resize.user&&view!=="3d")fitView();draw();}
+addEventListener("resize",resize);
+function fitView(){if(!M)return;const w=cv.width||800,h=cv.height||600,bb=M.bb,m=40*(window.devicePixelRatio||1);
+  const s=Math.min((w-2*m)/(bb.x1-bb.x0||1),(h-2*m)/(bb.y1-bb.y0||1));T.s=s;T.x=w/2-s*(bb.x0+bb.x1)/2;T.y=h/2+s*(bb.y0+bb.y1)/2;}
+// the mesh is rasterised once per view into a bitmap; pan and zoom only move that bitmap
+function renderMesh(){
+  const key=view+"|"+(M?M.n:0)+"|"+(M?M.bb.x0+","+M.bb.y1:"");
+  if(key===cacheKey&&cache)return;cacheKey=key;cache=null;if(!M)return;
+  const {tris,n,bb}=M,top=view!=="bot",dx=(bb.x1-bb.x0)||1,dy=(bb.y1-bb.y0)||1,sc=Math.min(2200/Math.max(dx,dy),40);
+  const W=Math.max(2,Math.ceil(dx*sc)+2),H=Math.max(2,Math.ceil(dy*sc)+2),zr=(bb.z1-bb.z0)||1;
+  const zb=new Float32Array(W*H).fill(top?-1e30:1e30),px=new Uint32Array(W*H);px.fill(0xFF20120B);
+  for(let t=0;t<n;t++){const o=t*9;
+    const ax=tris[o],ay=tris[o+1],az=tris[o+2],bx=tris[o+3],by=tris[o+4],bz=tris[o+5],cx=tris[o+6],cy=tris[o+7],cz=tris[o+8];
+    const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az;
+    const nzr=ux*vy-uy*vx;if(Math.abs(nzr)<1e-12)continue;
+    const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,len=Math.hypot(nx,ny,nzr);
+    const face=(top?nzr:-nzr)/len;if(face<=0.001)continue;
+    const X0=(ax-bb.x0)*sc,Y0=(bb.y1-ay)*sc,X1=(bx-bb.x0)*sc,Y1=(bb.y1-by)*sc,X2=(cx-bb.x0)*sc,Y2=(bb.y1-cy)*sc;
+    const mnx=Math.max(0,Math.floor(Math.min(X0,X1,X2))),mxx=Math.min(W-1,Math.ceil(Math.max(X0,X1,X2)));
+    const mny=Math.max(0,Math.floor(Math.min(Y0,Y1,Y2))),mxy=Math.min(H-1,Math.ceil(Math.max(Y0,Y1,Y2)));
+    const den=(Y1-Y2)*(X0-X2)+(X2-X1)*(Y0-Y2);if(Math.abs(den)<1e-9)continue;const id=1/den;
+    const k0=(Y1-Y2)*id,k1=(X2-X1)*id,k2=(Y2-Y0)*id,k3=(X0-X2)*id;
+    for(let y=mny;y<=mxy;y++){const yy=y+0.5,row=y*W;
+      for(let x=mnx;x<=mxx;x++){const xx=x+0.5,l1=k0*(xx-X2)+k1*(yy-Y2),l2=k2*(xx-X2)+k3*(yy-Y2),l3=1-l1-l2;
+        if(l1<-0.02||l2<-0.02||l3<-0.02)continue;
+        const z=l1*az+l2*bz+l3*cz,i=row+x;
+        if(top?z>zb[i]:z<zb[i]){zb[i]=z;const h=(z-bb.z0)/zr,tt=top?h:1-h,l=0.28+0.5*face+0.22*tt;
+          px[i]=0xFF000000|(Math.min(255,Math.round(110+140*l*0.7))<<16)|(Math.min(255,Math.round(80+160*l*0.62))<<8)|Math.min(255,Math.round(60+150*l*0.55));}}}
+  }
+  cache=document.createElement("canvas");cache.width=W;cache.height=H;
+  cache.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(px.buffer),W,H),0,0);cacheBB={sc,W,H};
+}
+function drawNow(){
+  ctx.fillStyle="#0f1918";ctx.fillRect(0,0,cv.width,cv.height);renderMesh();
+  if(!M)return;
+  if(cache){const bb=M.bb;ctx.imageSmoothingEnabled=T.s/cacheBB.sc<4;
+    ctx.drawImage(cache,sx(bb.x0),sy(bb.y1),cache.width/cacheBB.sc*T.s,cache.height/cacheBB.sc*T.s);}
+  const d=window.devicePixelRatio||1,p=P.pitch,k=view==="bot"?"sk":"st",s=sel[view==="bot"?"bot":"top"],cellPx=p*T.s;
+  const vis=[];for(const c of cells){const X=sx(c.x),Y=sy(c.y);if(X>-cellPx&&X<cv.width+cellPx&&Y>-cellPx&&Y<cv.height+cellPx)vis.push(c);}
+  if(cellPx>6*d&&vis.length<4000){ctx.strokeStyle="rgba(148,163,184,.18)";ctx.lineWidth=1;ctx.beginPath();
+    for(const c of vis)ctx.rect(sx(c.x-p/2),sy(c.y+p/2),cellPx,cellPx);ctx.stroke();}
+  const rr=(view==="bot"?sockEdge():P.stud_d/2)*T.s;
+  for(const c of vis){const v=c[k],on=s.has(c.i+","+c.j),X=sx(c.x),Y=sy(c.y);
+    if(on){ctx.fillStyle=view==="bot"?"rgba(45,212,191,.85)":"rgba(74,222,128,.85)";ctx.beginPath();ctx.arc(X,Y,Math.max(rr,2*d),0,7);ctx.fill();
+      ctx.strokeStyle=v.state==="ok"?"#f8fafc":"#f59e0b";ctx.lineWidth=1.5*d;ctx.stroke();}
+    else{ctx.fillStyle=v.state==="ok"?"#22c55e":v.state==="none"?"#64748b":"#f59e0b";ctx.beginPath();ctx.arc(X,Y,Math.max(1.8*d,Math.min(3.5*d,cellPx*.08)),0,7);ctx.fill();}}
+}
+let drag=null;
+function cellAt(ev){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  const x=wx((ev.clientX-r.left)*d),y=wy((ev.clientY-r.top)*d),p=P.pitch;
+  const ox=parseFloat($("ox").value)*p,oy=parseFloat($("oy").value)*p;return cellMap.get(Math.round((x-ox)/p)+","+Math.round((y-oy)/p))||null;}
+cv.addEventListener("contextmenu",e=>e.preventDefault());
+cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);
+  if(e.button===2||e.button===1){drag={pan:true,x:e.clientX,y:e.clientY};return;}
+  if(e.button===0&&mode3==="move"&&M){const d=window.devicePixelRatio||1,r=cv.getBoundingClientRect();drag={move:true,x:wx((e.clientX-r.left)*d),y:wy((e.clientY-r.top)*d)};return;}
+  if(e.button!==0||!M)return;const c=cellAt(e);if(!c)return;const v=view==="bot"?"bot":"top",key=c.i+","+c.j,s=sel[v];
+  if((v==="top"?c.st:c.sk).state==="none")return;const to=!s.has(key);drag={paint:true,to,v};toggle(c,to,v);});
+cv.addEventListener("pointermove",e=>{
+  if(drag&&!e.buttons)drag=null;
+  if(drag&&drag.pan){const d=window.devicePixelRatio||1;resize.user=true;T.x+=(e.clientX-drag.x)*d;T.y+=(e.clientY-drag.y)*d;drag.x=e.clientX;drag.y=e.clientY;draw();return;}
+  if(drag&&drag.move){const d=window.devicePixelRatio||1,r=cv.getBoundingClientRect(),x=wx((e.clientX-r.left)*d),y=wy((e.clientY-r.top)*d);moveQueued(x-drag.x,y-drag.y);drag.x=x;drag.y=y;return;}
+  if(!M)return;const c=cellAt(e);
+  if(drag&&drag.paint&&c)toggle(c,drag.to,drag.v);
+  const h=$("hov");if(h){if(c){const v=view==="bot"?c.sk:c.st;h.innerHTML=`cell <b>${c.i},${c.j}</b> · z ${c.bot.toFixed(2)}–${c.top.toFixed(2)} · unevenness ${v.flat.toFixed(2)}${v.edge?" · <b style='color:#f59e0b'>too close to the outline</b>":""}${view==="bot"&&v.thin?" · <b style='color:#f59e0b'>thin</b>":""}`;}else h.textContent="";}});
+["pointerup","pointercancel","lostpointercapture"].forEach(t=>cv.addEventListener(t,()=>{drag=null;}));
+function toggle(c,to,v){if((v==="top"?c.st:c.sk).state==="none")return;const s=sel[v],k=c.i+","+c.j;if(to)s.add(k);else s.delete(k);updateBuild();draw();}
+cv.addEventListener("wheel",e=>{e.preventDefault();const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  const px=(e.clientX-r.left)*d,py=(e.clientY-r.top)*d,f=e.deltaY<0?1.15:1/1.15,wxp=wx(px),wyp=wy(py);
+  resize.user=true;T.s*=f;T.x=px-wxp*T.s;T.y=py+wyp*T.s;draw();},{passive:false});
+
+// ================= 3D view (WebGL) =================
+const cv3=$("cv3");let gl=null,GL={},ovDirty=true;
+const C={yaw:-0.95,pitch:0.55,dist:100,t:[0,0,0],fov:40*Math.PI/180};
+const VS="attribute vec3 aP;attribute vec3 aN;uniform mat4 uMVP;uniform mat3 uNM;varying vec3 vN;void main(){gl_Position=uMVP*vec4(aP,1.0);vN=uNM*aN;}";
+const FS="precision mediump float;varying vec3 vN;uniform vec4 uC;void main(){vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;float l=0.32+0.5*max(n.z,0.0)+0.28*max(dot(n,normalize(vec3(-0.45,0.65,0.6))),0.0);gl_FragColor=vec4(uC.rgb*l,uC.a);}";
+const LVS="attribute vec3 aP;uniform mat4 uMVP;void main(){gl_Position=uMVP*vec4(aP,1.0);}";
+const LFS="precision mediump float;uniform vec4 uC;void main(){gl_FragColor=uC;}";
+function initGL(){
+  try{gl=cv3.getContext("webgl",{antialias:true,alpha:false})||cv3.getContext("experimental-webgl");}catch(e){gl=null;}
+  if(!gl)return false;
+  try{
+    const mk=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;};
+    const pr=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,v));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;};
+    GL.sp=pr(VS,FS);GL.lp=pr(LVS,LFS);
+    GL.s={aP:gl.getAttribLocation(GL.sp,"aP"),aN:gl.getAttribLocation(GL.sp,"aN"),mvp:gl.getUniformLocation(GL.sp,"uMVP"),nm:gl.getUniformLocation(GL.sp,"uNM"),c:gl.getUniformLocation(GL.sp,"uC")};
+    GL.l={aP:gl.getAttribLocation(GL.lp,"aP"),mvp:gl.getUniformLocation(GL.lp,"uMVP"),c:gl.getUniformLocation(GL.lp,"uC")};
+  }catch(e){console.log("webgl init failed",e);gl=null;return false;}
+  return true;
+}
+function mkBuf(arr){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);return b;}
+function freeBuf(o){if(o){gl.deleteBuffer(o.p);if(o.n)gl.deleteBuffer(o.n);}}
+function uploadModel(){
+  if(!gl||!M)return;freeBuf(GL.model);
+  const t=M.tris,n=M.n,nr=new Float32Array(t.length);
+  for(let i=0;i<n;i++){const o=i*9,ux=t[o+3]-t[o],uy=t[o+4]-t[o+1],uz=t[o+5]-t[o+2],vx=t[o+6]-t[o],vy=t[o+7]-t[o+1],vz=t[o+8]-t[o+2];
+    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+    for(let k=0;k<3;k++){nr[o+k*3]=nx;nr[o+k*3+1]=ny;nr[o+k*3+2]=nz;}}
+  GL.model={p:mkBuf(t),n:mkBuf(nr),count:n*3};
+  // bed grid, 10 mm lines
+  const bb=M.bb,R=Math.max(bb.x1-bb.x0,bb.y1-bb.y0)*0.9+20,cx=(bb.x0+bb.x1)/2,cy=(bb.y0+bb.y1)/2,st=10,L=[];
+  const a0=Math.floor((cx-R)/st)*st,a1=Math.ceil((cx+R)/st)*st,b0=Math.floor((cy-R)/st)*st,b1=Math.ceil((cy+R)/st)*st;
+  for(let x=a0;x<=a1;x+=st)L.push(x,b0,-0.03,x,b1,-0.03);for(let y=b0;y<=b1;y+=st)L.push(a0,y,-0.03,a1,y,-0.03);
+  freeBuf(GL.grid);GL.grid={p:mkBuf(new Float32Array(L)),count:L.length/3};
+  ovDirty=true;
+}
+function cylArrays(list,r,seg){const P3=[],N3=[];
+  for(const q of list){const x=q.x,y=q.y,z0=q.z0,z1=q.z1;
+    for(let i=0;i<seg;i++){const a=2*Math.PI*i/seg,b=2*Math.PI*(i+1)/seg,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+      const A0=[x+r*ca,y+r*sa,z0],B0=[x+r*cb,y+r*sb,z0],A1=[x+r*ca,y+r*sa,z1],B1=[x+r*cb,y+r*sb,z1];
+      P3.push(...A0,...B0,...B1,...A0,...B1,...A1);N3.push(ca,sa,0,cb,sb,0,cb,sb,0,ca,sa,0,cb,sb,0,ca,sa,0);
+      P3.push(x,y,z1,...A1,...B1);N3.push(0,0,1,0,0,1,0,0,1);
+      P3.push(x,y,z0,...B0,...A0);N3.push(0,0,-1,0,0,-1,0,0,-1);}}
+  return {p:new Float32Array(P3),n:new Float32Array(N3)};}
+const PAD_W=1.0;
+// Same outline as socket_polygon() in the plugin: what is really cut underneath, around one stud position.
+function socketPoly(nb,sty){
+  const hp=P.pitch/2,sr=P.stud_d/2,g=P.gap,a=sty==="pocket"||sty==="hollow"?hp-P.wall:sr+g,has=(x,y)=>nb.has(x+","+y);
+  const xe=has(1,0)?hp:a,xw=has(-1,0)?hp:a,yn=has(0,1)?hp:a,ys=has(0,-1)?hp:a,circ=[];
+  const pads=[];if(sty==="hollow")for(const d of[[1,0],[-1,0],[0,1],[0,-1]])if(!has(d[0],d[1]))pads.push([d[0],d[1],sr+g,PAD_W/2]);
+  if(sty==="brick"||sty==="hollow"){const rt=hp*Math.SQRT2-sr-g,rp=hp-sr-g;
+    for(const sx of[1,-1])for(const sy of[1,-1])if(has(sx,0)&&has(0,sy)&&has(sx,sy)&&rt>0)circ.push([sx*hp,sy*hp,rt]);
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(sty==="brick"&&has(dx,dy)&&rp>0){const px=-dy,py=dx;let blocked=false;
+      for(const k of[1,-1])if(has(dx+k*px,dy+k*py)||has(k*px,k*py))blocked=true;if(!blocked)circ.push([dx*hp,dy*hp,rp]);}}
+  const TAU=2*Math.PI,ang=new Set(),add=q=>ang.add(Math.round((((q%TAU)+TAU)%TAU)*1e9)/1e9);
+  for(let k=0;k<120;k++)add(k*3*Math.PI/180);
+  for(const [x,y] of [[xe,yn],[-xw,yn],[-xw,-ys],[xe,-ys]])add(Math.atan2(y,x));
+  for(const [dx,dy,dist,hw] of pads)for(const sg of[1,-1])add(Math.atan2(dy*dist+sg*hw*Math.abs(dx),dx*dist+sg*hw*Math.abs(dy)));
+  for(const [cx,cy,r] of circ){const d=Math.hypot(cx,cy),phi=Math.atan2(cy,cx),h=Math.asin(Math.min(1,r/d));add(phi-h);add(phi+h);add(phi);
+    for(const [kind,edge] of [["x",xe],["x",-xw],["y",yn],["y",-ys]]){const off=kind==="x"?edge-cx:edge-cy;
+      if(Math.abs(off)<r){const w=Math.sqrt(r*r-off*off);for(const sg of[1,-1]){const px=kind==="x"?edge:cx+sg*w,py=kind==="x"?cy+sg*w:edge;add(Math.atan2(py,px));}}}}
+  const pts=[];
+  for(const th of [...ang].sort((x,y)=>x-y)){const ux=Math.cos(th),uy=Math.sin(th);let t=1e9;
+    if(ux>1e-12)t=Math.min(t,xe/ux);else if(ux<-1e-12)t=Math.min(t,-xw/ux);
+    if(uy>1e-12)t=Math.min(t,yn/uy);else if(uy<-1e-12)t=Math.min(t,-ys/uy);
+    for(const [cx,cy,r] of circ){const b=ux*cx+uy*cy,disc=b*b-(cx*cx+cy*cy-r*r);if(b>0&&disc>=0)t=Math.min(t,b-Math.sqrt(disc));}
+    for(const [dx,dy,dist,hw] of pads){const al=ux*dx+uy*dy;if(al>1e-12){const tp=dist/al;if(Math.abs(-ux*dy+uy*dx)*tp<=hw+1e-12)t=Math.min(t,tp);}}
+    pts.push([ux*t,uy*t]);}
+  return pts;}
+function nbOf(c,set){const nb=new Set();for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)if((dx||dy)&&set.has((c.i+dx)+","+(c.j+dy)))nb.add(dx+","+dy);return nb;}
+function polyArrays(list){const P3=[],N3=[];
+  for(const q of list){const n=q.poly.length,{x,y,z0,z1}=q;
+    for(let i=0;i<n;i++){const j=(i+1)%n,ax=x+q.poly[i][0],ay=y+q.poly[i][1],bx=x+q.poly[j][0],by=y+q.poly[j][1];
+      let nx=by-ay,ny=-(bx-ax);const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
+      P3.push(ax,ay,z0,bx,by,z0,bx,by,z1,ax,ay,z0,bx,by,z1,ax,ay,z1);for(let k=0;k<6;k++)N3.push(nx,ny,0);
+      P3.push(x,y,z1,ax,ay,z1,bx,by,z1);N3.push(0,0,1,0,0,1,0,0,1);
+      P3.push(x,y,z0,bx,by,z0,ax,ay,z0);N3.push(0,0,-1,0,0,-1,0,0,-1);}}
+  return {p:new Float32Array(P3),n:new Float32Array(N3)};}
+// does the real cavity outline, grown by the wall, still sit inside the model? (flags cells whose walls would break through)
+function checkSockets(list){let bad=0;if(!M||style==="none"||style==="round"&&false)return 0;
+  for(const k of sel.bot){const c=cellMap.get(k);if(!c)continue;c.sk.broken=false;
+    if(style==="round"){continue;}
+    const poly=socketPoly(nbOf(c,sel.bot),style);let ok=true;
+    for(const [qx,qy] of poly){const l=Math.hypot(qx,qy)||1,gx=c.x+qx+qx/l*P.minwall,gy=c.y+qy+qy/l*P.minwall,r=ray(gx,gy);
+      if(!r||r[1]-r[0]<P.hole_depth+P.roof||r[0]>c.sk.z0+0.6+0.5){ok=false;break;} /* the wall must exist all the way down to the cavity floor, not only somewhere in the column */}
+    if(!ok){c.sk.broken=true;bad++;if(list)list.push(k);}}
+  return bad;}
+// ---- base block: a brick-shaped block under the model (like the base of a real DUPLO animal) with the hollow underside cut into it
+let baseOn=false,baseCells=[];
+function clearBase(){baseOn=false;baseCells=[];}
+function autoBase(){if(!M)return [];const p=P.pitch,hp=p/2,ox=parseFloat($("ox").value)*p,oy=parseFloat($("oy").value)*p,bb=M.bb,low=bb.z0+3;
+  const i0=Math.ceil((bb.x0-hp-ox)/p),i1=Math.floor((bb.x1+hp-ox)/p),j0=Math.ceil((bb.y0-hp-oy)/p),j1=Math.floor((bb.y1+hp-oy)/p);
+  if((i1-i0+1)*(j1-j0+1)>5000)return [];const out=[];
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=ox+i*p,y=oy+j*p;let hit=0;
+    for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const r=ray(x+a*hp*0.4,y+b*hp*0.4);if(r&&r[0]<low)hit++;}
+    if(hit/25>=0.5)out.push({i,j,x,y});}
+  return out;}
+$("bBase").onclick=()=>{if(!M)return;if(style==="none"||style==="round"){style=system==="DUPLO"?"hollow":"brick";[...$("style").children].forEach(x=>x.classList.toggle("on",x.dataset.st===style));}
+  sel.bot.clear();baseOn=true;baseCells=autoBase();ovDirty=true;
+  if(!baseCells.length){baseOn=false;updateBuild();draw();msg("No grid cell is at least half covered by the model's underside. Move the grid offset or scale the model.",true);return;}
+  updateBuild();draw();msg("Base block of "+baseCells.length+" cell(s), "+P.base_h+" mm tall. Move Offset X/Y to shift the grid, then Build.");};
+
+// Baseplate studs that would collide with the model: any grid position (not already a socket) where model material lies
+// inside the stud's footprint below the stud top. Each gets a round stud-sized pocket.
+function clearancePockets(){if(!M||style==="none"||!sel.bot.size||!$("clearOn").checked)return [];
+  const p=P.pitch,ox=parseFloat($("ox").value)*p,oy=parseFloat($("oy").value)*p,bb=M.bb,R=P.stud_d/2+P.gap;
+  const i0=Math.ceil((bb.x0-R-ox)/p),i1=Math.floor((bb.x1+R-ox)/p),j0=Math.ceil((bb.y0-R-oy)/p),j1=Math.floor((bb.y1+R-oy)/p);
+  if((i1-i0+1)*(j1-j0+1)>50000)return [];
+  const pts=[[0,0]];for(const r of[R,R/2])for(let k=0;k<8;k++){const a=k*Math.PI/4;pts.push([r*Math.cos(a),r*Math.sin(a)]);}
+  const out=[],top=bb.z0+P.stud_h+0.3;
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){if(sel.bot.has(i+","+j))continue;
+    const x=ox+i*p,y=oy+j*p;let lo=1e30;
+    for(const [dx,dy] of pts){const r=ray(x+dx,y+dy);if(r&&r[0]<top&&r[0]<lo)lo=r[0];}
+    if(lo<1e29)out.push({x,y,z0:Math.min(lo,bb.z0)-0.5,z1:bb.z0+P.hole_depth});}
+  return out;}
+$("clearOn").addEventListener("change",()=>{ovDirty=true;draw();});
+function buildOverlay(){
+  if(!gl)return;freeBuf(GL.studs);freeBuf(GL.socks);freeBuf(GL.pock);freeBuf(GL.base);GL.studs=GL.socks=GL.pock=GL.base=null;ovDirty=false;if(!M)return;
+  const st=[],sk=[];
+  for(const k of sel.top){const c=cellMap.get(k);if(c)st.push({x:c.x,y:c.y,z0:c.st.z0,z1:c.st.z1});}
+  if(style!=="none")for(const k of sel.bot){const c=cellMap.get(k);if(c)sk.push({x:c.x,y:c.y,z0:c.sk.z0,z1:c.sk.z1,c});}
+  if(st.length){const a=cylArrays(st,P.stud_d/2,24);GL.studs={p:mkBuf(a.p),n:mkBuf(a.n),count:a.p.length/3};}
+  if(sk.length){const a=style==="round"?cylArrays(sk,(P.stud_d+2*P.gap)/2,24):polyArrays(sk.map(q=>({...q,poly:socketPoly(nbOf(q.c,sel.bot),style)})));
+    GL.socks={p:mkBuf(a.p),n:mkBuf(a.n),count:a.p.length/3};}
+  if(baseOn&&baseCells.length){const set=new Set(baseCells.map(c=>c.i+","+c.j)),H=P.base_h,hp=P.pitch/2;
+    const nbB=c=>{const nb=new Set();for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)if((dx||dy)&&set.has((c.i+dx)+","+(c.j+dy)))nb.add(dx+","+dy);return nb;};
+    const rects=baseCells.map(c=>{const nb=nbB(c),xe=nb.has("1,0")?hp:hp-0.1,xw=nb.has("-1,0")?hp:hp-0.1,yn=nb.has("0,1")?hp:hp-0.1,ys=nb.has("0,-1")?hp:hp-0.1;
+      return {x:c.x,y:c.y,z0:-H,z1:0,poly:[[xe,-ys],[xe,yn],[-xw,yn],[-xw,-ys]]};});
+    let a=polyArrays(rects);GL.base={p:mkBuf(a.p),n:mkBuf(a.n),count:a.p.length/3};
+    a=polyArrays(baseCells.map(c=>({x:c.x,y:c.y,z0:-H-0.5,z1:-H+P.hole_depth,poly:socketPoly(nbB(c),style)})));GL.socks={p:mkBuf(a.p),n:mkBuf(a.n),count:a.p.length/3};}
+  const pk=clearancePockets();if(pk.length){const a=cylArrays(pk,(P.stud_d+2*P.gap)/2,24);GL.pock={p:mkBuf(a.p),n:mkBuf(a.n),count:a.p.length/3};}
+}
+// ---- tiny matrix maths (column-major)
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const nrm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];};
+function mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;}
+function camBasis(){const cp=Math.cos(C.pitch),eye=[C.t[0]+C.dist*cp*Math.cos(C.yaw),C.t[1]+C.dist*cp*Math.sin(C.yaw),C.t[2]+C.dist*Math.sin(C.pitch)];
+  const f=nrm(sub(C.t,eye)),r=nrm(cross(f,[0,0,1])),u=cross(r,f);return {eye,f,r,u};}
+function camMats(){const {eye,f,r,u}=camBasis(),asp=cv3.width/Math.max(1,cv3.height);
+  const view=new Float32Array([r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dot(r,eye),-dot(u,eye),dot(f,eye),1]);
+  const near=Math.max(0.05,C.dist*0.03),far=C.dist*12+(M?Math.hypot(M.bb.x1-M.bb.x0,M.bb.y1-M.bb.y0,M.bb.z1-M.bb.z0)*3:1000),q=1/Math.tan(C.fov/2);
+  const proj=new Float32Array([q/asp,0,0,0,0,q,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0]);
+  return {mvp:mul(proj,view),nm:new Float32Array([r[0],u[0],-f[0],r[1],u[1],-f[1],r[2],u[2],-f[2]])};}
+function camReset(){if(!M)return;const bb=M.bb;C.t=[(bb.x0+bb.x1)/2,(bb.y0+bb.y1)/2,(bb.z0+bb.z1)/2];
+  const R=Math.hypot(bb.x1-bb.x0,bb.y1-bb.y0,bb.z1-bb.z0)/2;C.dist=R/Math.sin(C.fov/2)*1.05;camPreset("iso",true);}
+function camPreset(n,silent){const d={iso:[-0.95,0.55],top:[-Math.PI/2,1.5607],front:[-Math.PI/2,0],bot:[-Math.PI/2,-1.5607]}[n];C.yaw=d[0];C.pitch=d[1];if(!silent)draw();}
+function draw3(){
+  if(!gl)return;if(ovDirty)buildOverlay();
+  gl.viewport(0,0,cv3.width,cv3.height);gl.clearColor(0.059,0.098,0.094,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  if(!M||!GL.model)return;
+  const cm=camMats();gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
+  gl.useProgram(GL.lp);gl.uniformMatrix4fv(GL.l.mvp,false,cm.mvp);gl.uniform4f(GL.l.c,0.28,0.34,0.45,1);
+  gl.bindBuffer(gl.ARRAY_BUFFER,GL.grid.p);gl.enableVertexAttribArray(GL.l.aP);gl.vertexAttribPointer(GL.l.aP,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.LINES,0,GL.grid.count);
+  gl.useProgram(GL.sp);gl.uniformMatrix4fv(GL.s.mvp,false,cm.mvp);gl.uniformMatrix3fv(GL.s.nm,false,cm.nm);
+  const drawObj=(o,col)=>{gl.uniform4f(GL.s.c,col[0],col[1],col[2],col[3]);gl.bindBuffer(gl.ARRAY_BUFFER,o.p);gl.enableVertexAttribArray(GL.s.aP);gl.vertexAttribPointer(GL.s.aP,3,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,o.n);gl.enableVertexAttribArray(GL.s.aN);gl.vertexAttribPointer(GL.s.aN,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,o.count);};
+  drawObj(GL.model,[0.66,0.76,0.9,1]);
+  if(GL.studs)drawObj(GL.studs,[0.2,0.85,0.4,1]);
+  if(GL.base)drawObj(GL.base,[0.95,0.78,0.25,1]);
+  if(GL.pock){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);drawObj(GL.pock,[1,0.62,0.2,0.55]);gl.depthMask(true);gl.disable(gl.BLEND);}
+  if(GL.socks){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);drawObj(GL.socks,[0.25,0.7,1,0.6]);gl.depthMask(true);gl.disable(gl.BLEND);}
+}
+// ---- picking: ray against every triangle (Moller-Trumbore)
+function pickRay(ev){const r=cv3.getBoundingClientRect(),{eye,f,r:rt,u}=camBasis(),th=Math.tan(C.fov/2),asp=cv3.width/Math.max(1,cv3.height);
+  const nx=((ev.clientX-r.left)/r.width)*2-1,ny=1-((ev.clientY-r.top)/r.height)*2;
+  return {o:eye,d:nrm([f[0]+nx*th*asp*rt[0]+ny*th*u[0],f[1]+nx*th*asp*rt[1]+ny*th*u[1],f[2]+nx*th*asp*rt[2]+ny*th*u[2]])};}
+function pick(ray){const t=M.tris,n=M.n,[ox,oy,oz]=ray.o,[dx,dy,dz]=ray.d;let best=1e30,bi=-1;
+  for(let i=0;i<n;i++){const o=i*9,e1x=t[o+3]-t[o],e1y=t[o+4]-t[o+1],e1z=t[o+5]-t[o+2],e2x=t[o+6]-t[o],e2y=t[o+7]-t[o+1],e2z=t[o+8]-t[o+2];
+    const px=dy*e2z-dz*e2y,py=dz*e2x-dx*e2z,pz=dx*e2y-dy*e2x,det=e1x*px+e1y*py+e1z*pz;if(Math.abs(det)<1e-12)continue;const inv=1/det;
+    const tx=ox-t[o],ty=oy-t[o+1],tz=oz-t[o+2],u=(tx*px+ty*py+tz*pz)*inv;if(u<0||u>1)continue;
+    const qx=ty*e1z-tz*e1y,qy=tz*e1x-tx*e1z,qz=tx*e1y-ty*e1x,v=(dx*qx+dy*qy+dz*qz)*inv;if(v<0||u+v>1)continue;
+    const tt=(e2x*qx+e2y*qy+e2z*qz)*inv;if(tt>1e-4&&tt<best){best=tt;bi=i;}}
+  if(bi<0)return null;const o=bi*9,e1=[t[o+3]-t[o],t[o+4]-t[o+1],t[o+5]-t[o+2]],e2=[t[o+6]-t[o],t[o+7]-t[o+1],t[o+8]-t[o+2]];
+  let nn=nrm(cross(e1,e2));if(dot(nn,ray.d)>0)nn=[-nn[0],-nn[1],-nn[2]];
+  return {p:[ox+dx*best,oy+dy*best,oz+dz*best],n:nn};}
+function planePt(ray,z){if(Math.abs(ray.d[2])<0.15)return null;   /* nearly edge-on: the point would jump hundreds of mm */
+ const t=(z-ray.o[2])/ray.d[2];return t>0?[ray.o[0]+ray.d[0]*t,ray.o[1]+ray.d[1]*t]:null;}
+function click3(ev){if(!M||mode3==="move")return;const h=pick(pickRay(ev));if(!h){tip("No surface there");return;}
+  if(mode3==="up"){rotateBy(alignMatrix(h.n,[0,0,1]),"Face set to up");mode3="place";syncMode();return;}
+  if(mode3==="down"){rotateBy(alignMatrix(h.n,[0,0,-1]),"Face laid on the bed");mode3="place";syncMode();return;}
+  const v=h.n[2]>0.35?"top":h.n[2]<-0.35?"bot":null;if(!v){tip("Click an upward-facing surface for a stud or a downward-facing one for a socket");return;}
+  const p=P.pitch,ox=parseFloat($("ox").value)*p,oy=parseFloat($("oy").value)*p,c=cellMap.get(Math.round((h.p[0]-ox)/p)+","+Math.round((h.p[1]-oy)/p));
+  if(!c){tip("No grid cell on the model there");return;}
+  const d=v==="top"?c.st:c.sk;if(d.state==="none"){tip("Too close to the outline: the "+(v==="top"?"stud":"socket")+" would stick out");return;}
+  const k=c.i+","+c.j,s=sel[v];if(s.has(k))s.delete(k);else s.add(k);
+  if(d.state==="warn")tip("Placed, but the surface is "+(d.thin?"thin":"uneven")+" here");
+  updateBuild();draw();}
+function syncMode(){[...$("mode3").children].forEach(x=>x.classList.toggle("on",x.dataset.m===mode3));[...$("toolseg").children].forEach(x=>x.classList.toggle("on",x.dataset.m===mode3));cv.style.cursor=mode3==="move"?"move":"crosshair";cv3.style.cursor=mode3==="move"?"move":"";}
+let d3=null;
+cv3.addEventListener("contextmenu",e=>e.preventDefault());
+cv3.addEventListener("pointerdown",e=>{cv3.setPointerCapture(e.pointerId);d3={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,pan:e.button===2||e.button===1||e.shiftKey,moved:false};
+  if(mode3==="move"&&e.button===0&&!e.shiftKey&&M){const ray=pickRay(e),h=pick(ray),z=h?h.p[2]:(M.bb.z0+M.bb.z1)/2;d3.mv={z,pt:planePt(ray,z)};}
+  cv3.classList.add("grabbing");});
+cv3.addEventListener("pointermove",e=>{if(!d3)return;if(!e.buttons){d3=null;cv3.classList.remove("grabbing");return;}const dx=e.clientX-d3.x,dy=e.clientY-d3.y;d3.x=e.clientX;d3.y=e.clientY;
+  if(Math.hypot(e.clientX-d3.sx,e.clientY-d3.sy)>4)d3.moved=true;if(!d3.moved)return;
+  if(d3.mv){const q=planePt(pickRay(e),d3.mv.z);if(q){if(d3.mv.pt)moveQueued(q[0]-d3.mv.pt[0],q[1]-d3.mv.pt[1]);d3.mv.pt=q;}return;}
+  if(d3.pan){const {r,u}=camBasis(),k=2*C.dist*Math.tan(C.fov/2)/Math.max(1,cv3.getBoundingClientRect().height);
+    for(let i=0;i<3;i++)C.t[i]+=(-dx*r[i]+dy*u[i])*k;}
+  else{C.yaw-=dx*0.008;C.pitch=Math.max(-1.5607,Math.min(1.5607,C.pitch+dy*0.008));}
+  draw();});
+cv3.addEventListener("pointerup",e=>{cv3.classList.remove("grabbing");if(d3&&!d3.moved&&e.button===0)click3(e);d3=null;});
+["pointercancel","lostpointercapture"].forEach(t=>cv3.addEventListener(t,()=>{d3=null;cv3.classList.remove("grabbing");}));
+cv3.addEventListener("wheel",e=>{e.preventDefault();C.dist*=e.deltaY<0?1/1.12:1.12;draw();},{passive:false});
+
+// ---------- redraw scheduling (one frame at a time)
+let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;redrawNow();});}
+function redrawNow(){if(view==="3d"&&gl)draw3();else drawNow();}
+
+// ---------- build
+$("bBuild").onclick=()=>{if(!M)return;const studs=[],holes=[];
+  for(const c of cells){const k=c.i+","+c.j;
+    if(sel.top.has(k))studs.push({x:c.x,y:c.y,z0:c.st.z0,z1:c.st.z1});
+    if(style!=="none"&&sel.bot.has(k))holes.push({i:c.i,j:c.j,x:c.x,y:c.y,z0:c.sk.z0,z1:c.sk.z1});}
+  let base=null,lift=0;
+  if(baseOn){if(!baseCells.length){msg("The base block has no cells.",true);return;}
+    if(P.base_h<P.stud_h+0.5){msg("The base block must be taller than the studs of the plate ("+(P.stud_h+0.5).toFixed(1)+" mm), otherwise the overhanging model hits them.",true);return;}
+    if(P.base_h<P.hole_depth+P.roof){msg("The base block is too low for the socket depth plus roof ("+(P.hole_depth+P.roof).toFixed(1)+" mm).",true);return;}
+    for(const c of baseCells)holes.push({i:c.i,j:c.j,x:c.x,y:c.y,z0:-0.5,z1:P.hole_depth});
+    base={cells:baseCells.map(c=>({i:c.i,j:c.j,x:c.x,y:c.y})),height:P.base_h};lift=P.base_h-0.2;}
+  if(!studs.length&&!holes.length){msg("Nothing to build: with the Flat style only studs are used.",true);return;}
+  const bad=checkSockets();
+  $("bBuild").disabled=true;msg(bad?"Warning: "+bad+" socket(s) have walls thinner than "+P.minwall+" mm or break through the model. Building anyway…":"Building…",!!bad);
+  const pockets=clearancePockets();
+  send({cmd:"build",req:"b"+(++reqN),object:cur,rots,studs,holes,pockets,base,lift,params:{pitch:P.pitch,stud_d:P.stud_d,gap:P.gap,wall:P.wall,style,stud_hole_d:P.sh_d,stud_hole_depth:P.sh_h}});};
+$("bDiag").onclick=()=>send({cmd:"diag",req:"d"});
+
+// ---------- start
+if(bridge){send({cmd:"hello",req:"h"});helloT=setTimeout(()=>{$("ver").textContent="Plugin backend did not answer. Reinstall lego_anything.py and restart OrcaSlicer.";$("ver").style.color="#f59e0b";},4000);}else $("ver").textContent="preview (no OrcaSlicer)";
+fillParams();renderLib();
+if(!initGL()){view="top";[...$("views").children].forEach(x=>{if(x.dataset.v==="3d")x.remove();else if(x.dataset.v==="top")x.classList.add("on");});$("cv3").hidden=true;$("cv").hidden=false;$("tools3").hidden=true;$("vh").textContent="3D view unavailable (no WebGL): using the top/bottom editors";}
+else{$("cv").hidden=true;}
+resize();
+window.__lego={redrawNow:()=>redrawNow(),drawNow:()=>redrawNow(),setMeshFromArray:a=>{objs=[{id:0,name:"test",triangles:a.length/9}];meshes=new Map([[0,{done:true,tris:a}]]);selectObj(0);},state:()=>({cells,sel,P,C,rots,gl:!!gl,style,baseOn,baseCells}),pockets:()=>clearancePockets(),click3:(x,y)=>click3({clientX:x,clientY:y})};
+</script></body></html>

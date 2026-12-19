@@ -1,0 +1,197 @@
+========================================
+  LEGO ANYTHING                                                        v0.5.0
+  OrcaSlicer plugin: make any model click onto LEGO or DUPLO
+========================================
+
+  Studs on top, sockets underneath, where you choose.
+
+Load a model, pick LEGO or DUPLO, click where the studs and sockets should go
+and send it back to Orca. Your model is never changed: the studs are added as
+an extra part and the sockets as a negative part, so you can still edit
+everything in Orca.
+
+  Orca ........... 2.5.x
+  Needs .......... nothing to install: one Python file, no account, no internet
+  License ........ PolyForm Noncommercial 1.0.0 (free for personal and other
+                   non-commercial use, not for sale or commercial use)
+  Status ......... experimental, built and tested on one setup
+                   (Orca 2.5.4, Windows 11; Linux and macOS untested)
+
+
+----------------------------------------
+  THE IDEA
+----------------------------------------
+
+  1. LOAD IT
+     Open the Lego Anything tab. Load the model from the plate, a file or by
+     dropping it on the page. Turn it so the underside faces the bed, and
+     scale it if the base is smaller than the bricks you want.
+
+  2. PLACE IT
+     Pick LEGO or DUPLO and a socket style. Click the cells where a stud
+     (top) or a socket (bottom) should go, or press "Fill all valid". Slide
+     the whole grid over the model until it sits right.
+
+  3. PRINT IT
+     "Build and send to OrcaSlicer" opens the result in Orca with three parts:
+     your Model, the Studs and the Sockets (a negative part). Slice and print.
+
+
+----------------------------------------
+  WHAT IT DOES
+----------------------------------------
+
+  3D VIEW
+    Drag to orbit, right-drag to pan, wheel to zoom. Iso, Top, Front and
+    Bottom set the camera. Top and Bottom tabs show the grid flat for fast
+    painting of many cells.
+
+  ORIENT AND SIZE
+    Turn around X, Y or Z (-90, +90, 180 or any angle), or press "Face -> down"
+    and click a surface to lay it on the bed. Scale by a factor. "Fit the
+    model to a number of cells" tries enlargements from x1.0 to x4.0 and keeps
+    the smallest one where that many cells fit, then hollows them.
+
+  LEGO AND DUPLO
+    LEGO: pitch 8 mm, stud 4.8 x 1.7 mm. DUPLO: pitch 16 mm, stud 9.5 x 4.6 mm
+    with a hollow top (hole 6.7 mm, 2.3 mm deep). Every size can be edited in
+    "Dimensions".
+
+  SOCKET STYLES
+    Brick ...... tubes, pins and walls like a real brick (the strongest clutch)
+    Round ...... one round hole per stud
+    Hollow ..... DUPLO-brick underside: thin walls, tubes where four cells meet,
+                 grip pads on the walls
+    Pocket ..... a plain open cavity
+    Flat ....... no sockets, studs only
+
+  EDGE CHECKS
+    A connector is offered only where its footprint plus a wall stays inside
+    the outline of the model. Green fits, amber fits but is thin or uneven,
+    grey is too close to the edge.
+
+  MOVE THE GRID
+    Studs and sockets share one grid, so printed parts stack on each other and
+    on real bricks. Slide it with the arrows, by typing a position, or with the
+    Move tool (drag in any view). Placed cells that leave the model come back
+    when you slide back.
+
+  READY-MADE BRICK SIZES
+    A collapsible list at the bottom: LEGO 1x1 to 4x4, DUPLO 1x2 to 4x4, with
+    the real footprint in mm. "Studs" or "Bottom" puts that block on the model,
+    centred. Cells outside the outline are skipped and counted.
+
+  BASEPLATE POCKETS
+    A figure often has a wider base than the sockets. With "Pockets for
+    baseplate studs under the model" ticked, a round pocket is cut wherever the
+    model reaches below another stud of a baseplate, so it can sit down flat.
+
+
+----------------------------------------
+  SETUP (once)
+----------------------------------------
+
+  1. Plugins > Install local plugin: choose the file for your system (win_x86_64,
+     linux_x86_64, linux_arm64, macosx_arm64 or macosx_x86_64) and accept the
+     dialog.
+
+  2. Close Orca completely and start it again. After every reinstall too:
+     the old copy stays in memory until then.
+
+  3. A "Lego Anything" tab appears next to Prepare and Preview. The small grey
+     line at the bottom of the left column should read "plugin v0.5.0". An old
+     number means Orca still uses an old copy.
+
+
+----------------------------------------
+  USING IT
+----------------------------------------
+
+  1. Press "From plate" (or "Open file..."). If the plate holds several
+     objects, pick one in the Object list.
+  2. Turn the model so the underside faces the bed. Scale it if needed.
+     Turning or scaling clears your picks, so do it first.
+  3. Choose LEGO or DUPLO, then a socket style (DUPLO picks Hollow).
+  4. Click cells in the 3D view, or open the Top and Bottom tabs and click or
+     drag across many. "Hollow the underside" selects every valid cell under
+     the model in one click. Use the ready-made list for a whole brick at once.
+  5. Slide the grid until the cells sit where you want them.
+  6. Press "Build and send to OrcaSlicer". Orca asks how to open the file:
+     "Open as project" (replaces the plate) or "Import geometry only" (adds it
+     to the plate).
+
+  TIPS
+    Print a small test tile in your own material first. If it is too tight or
+    too loose, change "Grip clearance" in Dimensions (default 0.05 mm LEGO,
+    0.08 mm DUPLO). A thin or uneven base gets an amber warning in the 3D view
+    from below: check it before printing.
+
+
+----------------------------------------
+  GOOD TO KNOW
+----------------------------------------
+
+  - DUPLO sizes are measured on a set of hobbyist DUPLO models (Printables
+    340295), not on official drawings, and may include a print allowance.
+    LEGO sizes come from the LEGO.scad source and patent US 3005282. Measure a
+    real brick and edit the numbers if yours differ.
+  - Real DUPLO figures and animals do not have a hollow brick underside, and
+    no source I found shows how they attach. The Hollow style copies a DUPLO
+    brick, so it suits blocky models. For figures use Round or Pocket sockets
+    on one or a few cells.
+  - Studs and sockets move together on one grid. One stud cannot be nudged off
+    it, because it would stop lining up with bricks.
+  - The tab's brick heights (LEGO 9.6 / 3.2 mm, DUPLO 19.15 / 9.55 mm) are
+    shown for information; they do not change the model.
+  - Like Colour Split, "Send to Orca" writes a 3MF and hands it to the running
+    Orca the way a second launch of Orca does. This is not a documented API, so
+    a future Orca release may change it. The file stays in the plugin's data
+    folder, so you can still open it with File > Import. Old files are not
+    deleted automatically.
+  - Very large models (hundreds of thousands of triangles) load slowly. The
+    grid is limited to 200000 cells: raise the pitch or scale down if you hit it.
+  - Only the Windows hand-off is tested. The Linux and macOS code paths are
+    written but untested.
+
+
+----------------------------------------
+  ABOUT THE SECURITY SCAN IN ORCA
+----------------------------------------
+
+  Orca scans every plugin's code and lists what it can do. This plugin has no
+  network code and no socket. On Windows "Send to Orca" calls a few functions
+  through ctypes (user32, kernel32) to find Orca's own main window and give it
+  the path of the file to open. On Linux and macOS it starts the OrcaSlicer
+  program itself with the file (a subprocess). What a scan can mention:
+
+  "Runs compiled code that can't be reviewed"  (Low)
+    The ctypes calls above. No binary is shipped.
+
+  If the scan lists something else, tell me which item and I will explain or
+  remove it.
+
+
+----------------------------------------
+  PRIVACY
+----------------------------------------
+
+  - Network: none. There is no request code in the plugin or in the page, and
+    nothing is loaded from a CDN, so it works offline.
+  - Files: only the plugin's own data folder (inside Orca's plugin_data
+    folder). It holds the 3MF handed to Orca and a small lego_debug.log with
+    diagnostic lines (they can include file paths). A model you open from a
+    file or drop on the page is read in memory and not copied there. Nothing
+    leaves your computer.
+  - Your models are processed inside the tab and are never uploaded anywhere.
+
+
+----------------------------------------
+  CREDITS
+----------------------------------------
+
+  The idea of handing a file to the running Orca like a second launch comes
+  from Mesh Splitter by d-carrigg (MIT) and Colour Split, the same mechanism.
+  LEGO and DUPLO are trademarks of the LEGO Group. This plugin is not
+  affiliated with, sponsored by or endorsed by the LEGO Group or the
+  OrcaSlicer project. Use at your own risk.
+========================================
